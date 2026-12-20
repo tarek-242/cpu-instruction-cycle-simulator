@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An interactive simplified 8-bit CPU instruction cycle simulator.">
+  <title>CPU Instruction Cycle Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">CPU</div>
+      <div><h1>CPU Instruction Cycle Simulator</h1><p>Explore how a processor executes instructions</p></div>
+    </div>
+    <div class="top-meta"><span class="live-dot"></span> 8-BIT VIRTUAL PROCESSOR</div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <div><span class="eyebrow">COMPUTER ARCHITECTURE PROJECT</span><h2>Processor Control Center</h2>
+      <p>Write a small assembly-like program, load it into memory, and watch the CPU execute it one stage at a time.</p></div>
+      <div class="architecture-chip"><span>16</span><small>MEMORY LOCATIONS</small><i></i><span>4</span><small>GENERAL REGISTERS</small></div>
+    </section>
+
+    <section class="cycle-card panel">
+      <div class="section-heading"><div><span class="eyebrow">LIVE PROCESS</span><h3>Instruction Cycle</h3></div><span class="cycle-counter" id="cycleCounter">CYCLE 0</span></div>
+      <div class="stages">
+        <div class="stage" id="stage-fetch"><span class="stage-number">01</span><span class="stage-icon">↓</span><strong>FETCH</strong><small>Get instruction</small></div>
+        <div class="stage-connector">›</div>
+        <div class="stage" id="stage-decode"><span class="stage-number">02</span><span class="stage-icon">⌕</span><strong>DECODE</strong><small>Understand command</small></div>
+        <div class="stage-connector">›</div>
+        <div class="stage" id="stage-execute"><span class="stage-number">03</span><span class="stage-icon">⚙</span><strong>EXECUTE</strong><small>Perform operation</small></div>
+        <div class="stage-connector">›</div>
+        <div class="stage" id="stage-store"><span class="stage-number">04</span><span class="stage-icon">↳</span><strong>STORE</strong><small>Save result</small></div>
+      </div>
+      <div class="status-line"><span class="status-indicator" id="statusIndicator"></span><span id="status">Waiting for a program. Load instructions to begin.</span></div>
+      <div class="progress-track"><div id="progressBar"></div></div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel editor-panel">
+        <div class="section-heading"><div><span class="eyebrow">01 / PROGRAM</span><h3>Instruction Editor</h3></div><span class="tiny-tag">ASSEMBLY-LIKE</span></div>
+        <p class="helper">One instruction per line. Lines beginning with <code>#</code> are comments.</p>
+        <textarea id="program" spellcheck="false" aria-label="Program instructions"># Example program
+MOV R0, 5
+MOV R1, 10
+ADD R0, R1
+STORE R0, 5
+HLT</textarea>
+        <div class="editor-footer"><span id="lineCount">5 instructions</span><button class="text-button" id="exampleBtn">Restore example</button></div>
+        <div class="button-row">
+          <button class="btn btn-primary" id="loadBtn">Load Program</button>
+          <button class="btn btn-secondary" id="stepBtn" disabled>Next Step</button>
+          <button class="btn btn-secondary" id="runBtn" disabled>▶ Run All</button>
+          <button class="btn btn-quiet" id="resetBtn">Reset</button>
+        </div>
+        <div class="instruction-help">
+          <strong>Supported instructions</strong>
+          <div class="instruction-list">
+            <span><b>MOV</b> R0, 5</span><span><b>LOAD</b> R0, 3</span>
+            <span><b>STORE</b> R0, 3</span><span><b>ADD</b> R0, R1</span>
+            <span><b>SUB</b> R0, R1</span><span><b>JMP</b> 4</span>
+            <span><b>JZ</b> 4</span><span><b>HLT</b></span>
+          </div>
+          <p>Values are limited to 8 bits (0–255). Memory addresses are 0–15. JMP and JZ use instruction line numbers starting at 0.</p>
+        </div>
+      </section>
+
+      <section class="panel registers-panel">
+        <div class="section-heading"><div><span class="eyebrow">02 / CPU STATE</span><h3>CPU Registers</h3></div><span class="tiny-tag">8-BIT</span></div>
+        <div class="register-grid">
+          <div class="register-box special"><label>PROGRAM COUNTER</label><div><strong id="reg-PC">0</strong><small>PC</small></div></div>
+          <div class="register-box special"><label>INSTRUCTION REGISTER</label><div><strong class="reg-text" id="reg-IR">---</strong><small>IR</small></div></div>
+          <div class="register-box"><label>MEMORY ADDRESS</label><div><strong id="reg-MAR">0</strong><small>MAR</small></div></div>
+          <div class="register-box"><label>MEMORY DATA</label><div><strong id="reg-MDR">0</strong><small>MDR</small></div></div>
+          <div class="register-box general"><label>GENERAL REGISTER</label><div><strong id="reg-R0">0</strong><small>R0</small></div></div>
+          <div class="register-box general"><label>GENERAL REGISTER</label><div><strong id="reg-R1">0</strong><small>R1</small></div></div>
+          <div class="register-box general"><label>GENERAL REGISTER</label><div><strong id="reg-R2">0</strong><small>R2</small></div></div>
+          <div class="register-box general"><label>GENERAL REGISTER</label><div><strong id="reg-R3">0</strong><small>R3</small></div></div>
+        </div>
+        <div class="alu-box"><div class="alu-title"><span>⚡</span><strong>ARITHMETIC LOGIC UNIT</strong><small>ALU</small></div><div class="alu-result"><span>LAST OPERATION</span><strong id="aluOperation">—</strong><span>RESULT</span><strong id="aluResult">—</strong></div></div>
+      </section>
+    </div>
+
+    <div class="lower-grid">
+      <section class="panel memory-panel">
+        <div class="section-heading"><div><span class="eyebrow">03 / STORAGE</span><h3>Main Memory</h3></div><span class="tiny-tag">16 ADDRESSES</span></div>
+        <p class="helper">Program instructions occupy memory addresses 0–15. STORE can write data to a memory address.</p>
+        <div class="memory-grid" id="memoryGrid"></div>
+      </section>
+      <section class="panel log-panel">
+        <div class="section-heading"><div><span class="eyebrow">04 / MONITOR</span><h3>Execution Log</h3></div><button class="text-button" id="clearLogBtn">Clear log</button></div>
+        <div class="log-list" id="log"><div class="empty-log">Execution messages will appear here.</div></div>
+      </section>
+    </div>
+    <footer><span>CPU Instruction Cycle Simulator</span><span>Educational simplified CPU model · HTML / CSS / JavaScript</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
